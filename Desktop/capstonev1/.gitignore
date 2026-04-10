@@ -37,3 +37,13 @@ coverage/
 # OS
 .DS_Store
 Thumbs.db
+
+# Desktop files
+Desktop/
+*.lnk
+Application Data/
+Cookies/
+Local Settings/
+Documents/
+Downloads/
+
