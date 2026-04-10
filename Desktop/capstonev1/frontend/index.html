@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255,255,255,0.9); backdrop-filter: blur(20px); }
+        .gradient { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .sidebar { box-shadow: 4px 0 20px rgba(0,0,0,0.1); }
+        .page-content { display: none; }
+        .page-content.active { display: block; }
+        .nav-item.active { background: linear-gradient(135deg, #667eea, #764ba2); color: white !important; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+    
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-8">
+        <div class="glass rounded-3xl p-12 max-w-md w-full shadow-2xl border">
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-4">School Portal</h1>
+                <p class="text-slate-600">Secure access to class management tools</p>
+            </div>
+            <div class="space-y-4">
+                <button onclick="login('admin')" class="w-full gradient text-white py-4 px-6 rounded-2xl font-semibold text-lg shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-200 flex items-center justify-center gap-3">
+                    <i class="material-icons">admin_panel_settings</i>
+                    Admin Login
+                </button>
+                <button onclick="login('teacher')" class="w-full bg-white border-2 border-slate-200 py-4 px-6 rounded-2xl font-semibold text-lg hover:bg-slate-50 shadow-lg transition-all duration-200 flex items-center justify-center gap-3">
+                    <i class="material-icons">school</i>
+                    Teacher Login
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="hidden min-h-screen flex">
+        <!-- Sidebar -->
+        <div class="sidebar w-72 bg-white h-screen p-8 flex flex-col space-y-6">
+            <div class="flex items-center gap-3 p-4 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl text-white">
+                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                    <i class="material-icons text-xl">school</i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg" id="roleTitle"></h2>
+                    <p class="text-xs opacity-80 uppercase tracking-wider" id="roleSub"></p>
+                </div>
+            </div>
+            
+            <nav class="flex-1 space-y-2">
+                <button data-target="dashboard" class="nav-item w-full flex items-center gap-4 p-4 rounded-xl hover:bg-slate-50 transition-all group">
+                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center group-hover:bg-blue-200 transition">
+                        <i class="material-icons text-blue-600 text-sm">dashboard</i>
+                    </div>
+                    <span class="font-semibold">Dashboard</span>
+                </button>
+                <button data-target="classes" class="nav-item w-full flex items-center gap-4 p-4 rounded-xl hover:bg-slate-50 transition-all group">
+                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center group-hover:bg-green-200 transition">
+                        <i class="material-icons text-green-600 text-sm">groups</i>
+                    </div>
+                    <span class="font-semibold">Classes</span>
+                </button>
+                <button data-target="attendance" class="nav-item w-full flex items-center gap-4 p-4 rounded-xl hover:bg-slate-50 transition-all group">
+                    <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center group-hover:bg-orange-200 transition">
+                        <i class="material-icons text-orange-600 text-sm">how_to_reg</i>
+                    </div>
+                    <span class="font-semibold">Attendance</span>
+                </button>
+                <button data-target="grades" class="nav-item w-full flex items-center gap-4 p-4 rounded-xl hover:bg-slate-50 transition-all group">
+                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center group-hover:bg-purple-200 transition">
+                        <i class="material-icons text-purple-600 text-sm">grade</i>
+                    </div>
+                    <span class="font-semibold">Grades</span>
+                </button>
+                <button data-target="reports" class="nav-item w-full flex items-center gap-4 p-4 rounded-xl hover:bg-slate-50 transition-all group" id="reportsBtn">
+                    <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center group-hover:bg-indigo-200 transition">
+                        <i class="material-icons text-indigo-600 text-sm">bar_chart</i>
+                    </div>
+                    <span class="font-semibold">Reports</span>
+                </button>
+                <button data-target="notifications" class="nav-item w-full flex items-center gap-4 p-4 rounded-xl hover:bg-slate-50 transition-all group">
+                    <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center group-hover:bg-red-200 transition">
+                        <i class="material-icons text-red-600 text-sm">notifications</i>
+                    </div>
+                    <span class="font-semibold">Notifications</span>
+                </button>
+            </nav>
+
+            <button onclick="logout()" class="w-full flex items-center gap-4 p-4 rounded-xl hover:bg-rose-50 border-2 border-rose-100 transition-all">
+                <div class="w-10 h-10 bg-rose-100 rounded-lg flex items-center justify-center">
+                    <i class="material-icons text-rose-600">logout</i>
+                </div>
+                <span class="font-semibold text-rose-700">Sign Out</span>
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col">
+            <!-- Top Bar -->
+            <div class="bg-white/80 backdrop-blur-md border-b shadow-sm px-8 py-6 flex items-center justify-between sticky top-0 z-20">
+                <div class="flex items-center gap-6">
+                    <h1 class="text-2xl font-bold text-slate-800" id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <input class="w-72 px-4 py-2 bg-slate-100 rounded-xl pl-12 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Quick search...">
+                        <i class="material-icons absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">search</i>
+                    </div>
+                    <button class="p-2 hover:bg-slate-200 rounded-xl transition" onclick="toggleTheme()">
+                        <i class="material-icons">dark_mode</i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Page Contents -->
+            <main class="p-8 flex-1 overflow-auto">
+                <!-- Dashboard -->
+                <section id="dashboardContent" class="page-content active">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                        <div class="glass p-8 rounded-3xl shadow-xl hover:shadow-2xl transition-all border hover:border-blue-200">
+                            <div class="flex items-center justify-between mb-6">
+                                <i class="material-icons text-2xl text-blue-500">school</i>
+                                <span class="text-sm font-semibold text-slate-600 uppercase tracking-wide">Total Students</span>
+                            </div>
+                            <div class="text-4xl font-bold text-slate-900">1,284</div>
+                        </div>
+                        <div class="glass p-8 rounded-3xl shadow-xl hover:shadow-2xl transition-all border hover:border-green-200">
+                            <div class="flex items-center justify-between mb-6">
+                                <i class="material-icons text-2xl text-green-500">groups</i>
+                                <span class="text-sm font-semibold text-slate-600 uppercase tracking-wide">Active Classes</span>
+                            </div>
+                            <div class="text-4xl font-bold text-slate-900">42</div>
+                        </div>
+                        <div class="glass p-8 rounded-3xl shadow-xl hover:shadow-2xl transition-all border hover:border-orange-200">
+                            <div class="flex items-center justify-between mb-6">
+                                <i class="material-icons text-2xl text-orange-500">how_to_reg</i>
+                                <span class="text-sm font-semibold text-slate-600 uppercase tracking-wide">Avg Attendance</span>
+                            </div>
+                            <div class="text-4xl font-bold text-slate-900">96.8%</div>
+                        </div>
+                        <div class="glass p-8 rounded-3xl shadow-xl hover:shadow-2xl transition-all border hover:border-purple-200">
+                            <div class="flex items-center justify-between mb-6">
+                                <i class="material-icons text-2xl text-purple-500">group</i>
+                                <span class="text-sm font-semibold text-slate-600 uppercase tracking-wide">Teachers</span>
+                            </div>
+                            <div class="text-4xl font-bold text-slate-900">89</div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-2 glass p-8 rounded-3xl shadow-xl">
+                            <h3 class="text-2xl font-bold mb-8">Class Performance Overview</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="p-6 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-2xl">
+                                    <div class="text-sm uppercase tracking-wider opacity-90 mb-2">MATH 101</div>
+                                    <div class="text-3xl font-bold mb-1">92%</div>
+                                    <div class="h-2 bg-white/30 rounded-full">
+                                        <div class="h-full bg-white w-11/12 rounded-full"></div>
+                                    </div>
+                                </div>
+                                <div class="p-6 bg-gradient-to-br from-green-500 to-green-600 text-white rounded-2xl">
+                                    <div class="text-sm uppercase tracking-wider opacity-90 mb-2">ENG 202</div>
+                                    <div class="text-3xl font-bold mb-1">87%</div>
+                                    <div class="h-2 bg-white/30 rounded-full">
+                                        <div class="h-full bg-white w-9/12 rounded-full"></div>
+                                    </div>
+                                </div>
+                                <div class="p-6 bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-2xl">
+                                    <div class="text-sm uppercase tracking-wider opacity-90 mb-2">SCI 303</div>
+                                    <div class="text-3xl font-bold mb-1">79%</div>
+                                    <div class="h-2 bg-white/30 rounded-full">
+                                        <div class="h-full bg-white w-7/12 rounded-full"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass p-8 rounded-3xl shadow-xl h-fit">
+                            <h3 class="text-xl font-bold mb-6">Quick Actions</h3>
+                            <div class="space-y-3">
+                                <button onclick="addClass()" class="w-full p-4 border-2 border-dashed border-slate-300 rounded-xl hover:border-blue-400 hover:bg-blue-50 transition-all text-left">
+                                    <i class="material-icons inline mr-3 text-slate-400">+</i>
+                                    New Class
+                                </button>
+                                <button class="w-full p-4 border-2 border-dashed border-slate-300 rounded-xl hover:border-green-400 hover:bg-green-50 transition-all text-left">
+                                    <i class="material-icons inline mr-3 text-slate-400">how_to_reg</i>
+                                    Mark Attendance
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Classes -->
+                <section id="classesContent" class="page-content">
+                    <div class="flex justify-between items-center mb-10">
+                        <h2 class="text-3xl font-bold">Class Management</h2>
+                        <button onclick="addClass()" class="gradient px-8 py-4 rounded-2xl text-white font-bold shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all flex items-center gap-3">
+                            <i class="material-icons">add</i>
+                            New Class
+                        </button>
+                    </div>
+                    <div id="classesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Classes populated by JS -->
+                    </div>
+                </section>
+
+                <!-- Attendance -->
+                <section id="attendanceContent" class="page-content">
+                    <div class="flex justify-between items-center mb-12">
+                        <h2 class="text-3xl font-bold">Attendance</h2>
+                        <select id="classSelect" onchange="loadAttendanceClass()" class="px-6 py-4 bg-white rounded-2xl border shadow-sm focus:ring-2 focus:ring-blue-500 font-semibold">
+                            <option>Select Class</option>
+                        </select>
+                    </div>
+                    <div id="attendanceGrid" class="glass p-8 rounded-3xl shadow-xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Attendance populated by JS -->
+                    </div>
+                </section>
+
+                <!-- Grades -->
+                <section id="gradesContent" class="page-content">
+                    <div class="glass p-8 rounded-3xl shadow-xl mb-10">
+                        <h2 class="text-3xl font-bold mb-6">Grade Entry</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                            <select class="p-4 border rounded-xl focus:ring-2 focus:ring-blue-500">
+                                <option>MATH 101</option>
+                            </select>
+                            <input class="p-4 border rounded-xl focus:ring-2 focus:ring-blue-500" placeholder="Assignment Name">
+                            <input type="number" class="p-4 border rounded-xl focus:ring-2 focus:ring-blue-500" placeholder="Weight %" value="25">
+                            <button class="gradient text-white p-4 rounded-xl font-bold">Add Column</button>
+                        </div>
+                    </div>
+                    <div class="glass rounded-3xl shadow-xl overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+                                <tr>
+                                    <th class="p-6 text-left font-bold">Student</th>
+                                    <th class="p-6 text-center font-bold">Quiz 1</th>
+                                    <th class="p-6 text-center font-bold">Quiz 2</th>
+                                    <th class="p-6 text-center font-bold">Midterm</th>
+                                    <th class="p-6 text-center font-bold">Final</th>
+                                    <th class="p-6 text-center font-bold">Average</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gradesTable">
+                                <tr>
+                                    <td class="p-6 font-bold">John Doe</td>
+                                    <td class="p-6"><input type="number" class="w-20 mx-auto block p-2 border rounded text-center" value="90"></td>
+                                    <td class="p-6"><input type="number" class="w-20 mx-auto block p-2 border rounded text-center" value="88"></td>
+                                    <td class="p-6"><input type="number" class="w-20 mx-auto block p-2 border rounded text-center" value="92"></td>
+                                    <td class="p-6"><input type="number" class="w-20 mx-auto block p-2 border rounded text-center" value="89"></td>
+                                    <td class="p-6 font-bold text-lg text-green-600">89.8</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Reports -->
+                <section id="reportsContent" class="page-content">
+                    <h2 class="text-3xl font-bold mb-10">Reports & Analytics</h2>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="glass p-10 rounded-3xl shadow-xl">
+                            <h3 class="text-2xl font-bold mb-8 flex items-center gap-3">
+                                <i class="material-icons">bar_chart</i>
+                                Grade Distribution
+                            </h3>
+                            <div class="h-80 bg-gradient-to-br from-blue-400 to-purple-500 rounded-2xl flex items-center justify-center text-white text-2xl font-bold">
+                                📊 Chart.js Integration Ready
+                            </div>
+                        </div>
+                        <div class="glass p-10 rounded-3xl shadow-xl">
+                            <h3 class="text-2xl font-bold mb-8 flex items-center gap-3">
+                                <i class="material-icons">trending_up</i>
+                                Attendance Trends
+                            </h3>
+                            <div class="grid grid-cols-2 gap-6">
+                                <div class="text-center p-8 bg-white rounded-2xl shadow-lg">
+                                    <div class="text-4xl font-bold text-green-600 mb-2">98.2%</div>
+                                    <div class="text-sm font-semibold text-slate-600 uppercase tracking-wider">This Week</div>
+                                </div>
+                                <div class="text-center p-8 bg-white rounded-2xl shadow-lg">
+                                    <div class="text-4xl font-bold text-orange-600 mb-2">94.7%</div>
+                                    <div class="text-sm font-semibold text-slate-600 uppercase tracking-wider">Last Week</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Notifications -->
+                <section id="notificationsContent" class="page-content">
+                    <h2 class="text-3xl font-bold mb-10">Notifications Center</h2>
+                    <div class="space-y-4 max-w-2xl">
+                        <div class="glass p-8 rounded-3xl shadow-xl border-l-6 border-red-400 flex gap-6 hover:shadow-2xl transition-all">
+                            <div class="flex-shrink-0 w-2 h-2 bg-red-400 rounded-full mt-2"></div>
+                            <div>
+                                <div class="flex items-center gap-3 mb-3">
+                                    <span class="font-bold text-xl">⚠️ Low Attendance</span>
+                                    <span class="px-3 py-1 bg-red-100 text-red-800 text-xs font-bold rounded-full">HIGH</span>
+                                </div>
+                                <p class="text-slate-700 mb-2">MATH 101 class attendance dropped to 78% this week. 6 students marked absent consecutively.</p>
+                                <div class="text-sm text-slate-500">2 hours ago</div>
+                            </div>
+                        </div>
+                        <div class="glass p-8 rounded-3xl shadow-xl border-l-6 border-blue-400 flex gap-6 hover:shadow-2xl transition-all">
+                            <div class="flex-shrink-0 w-2 h-2 bg-blue-400 rounded-full mt-2"></div>
+                            <div>
+                                <div class="flex items-center gap-3 mb-3">
+                                    <span class="font-bold text-xl">📧 Parent Communication</span>
+                                    <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-full">INFO</span>
+                                </div>
+                                <p class="text-slate-700 mb-2">New message received from John Doe's parent regarding recent grade concerns.</p>
+                                <div class="text-sm text-slate-500">1 day ago</div>
+                            </div>
+                        </div>
+                        <div class="glass p-8 rounded-3xl shadow-xl border-l-6 border-orange-400 flex gap-6 hover:shadow-2xl transition-all">
+                            <div class="flex-shrink-0 w-2 h-2 bg-orange-400 rounded-full mt-2"></div>
+                            <div>
+                                <div class="flex items-center gap-3 mb-3">
+                                    <span class="font-bold text-xl">📅 Deadline Alert</span>
+                                    <span class="px-3 py-1 bg-orange-100 text-orange-800 text-xs font-bold rounded-full">URGENT</span>
+                                </div>
+                                <p class="text-slate-700 mb-2">Q1 grade submission deadline is Friday, October 27th, 11:59 PM.</p>
+                                <div class="text-sm text-slate-500">Just now</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        let currentRole = '';
+        let classes = [];
+        let currentClass = null;
+
+        // ===== LOGIN/LOGOUT =====
+        function login(role) {
+            currentRole = role;
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+            
+            const roleTitle = document.getElementById('roleTitle');
+            const roleSub = document.getElementById('roleSub');
+            
+            if (role === 'admin') {
+                roleTitle.textContent = 'Administrator Dashboard';
+                roleSub.textContent = 'Full System Access';
+            } else {
+                roleTitle.textContent = 'Teacher Dashboard';
+                roleSub.textContent = 'Classroom Management';
+                document.getElementById('reportsBtn').style.display = 'none';
+            }
+            
+            showPage('dashboard');
+            generateDemoData();
+        }
+
+        function logout() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('app').classList.add('hidden');
+            currentRole = '';
+            classes = [];
+        }
+
+        // ===== NAVIGATION =====
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                const target = e.currentTarget.dataset.target;
+                showPage(target);
+            });
+        });
+
+        function showPage(page) {
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active nav
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('bg-gradient-to-r', 'from-blue-500', 'to-purple-600');
+                item.classList.remove('text-white');
+            });
+            
+            // Show target page
+            document.getElementById(page + 'Content').classList.add('active');
+            
+            // Activate nav item
+            const activeNav = document.querySelector(`[data-target="${page}"]`);
+            if (activeNav) {
+                activeNav.classList.add('bg-gradient-to-r', 'from-blue-500', 'to-purple-600');
+                activeNav.classList.add('text-white');
+            }
+            
+            document.getElementById('pageTitle').textContent = page.charAt(0).toUpperCase() + page.slice(1);
+        }
+
+        // ===== CLASSES =====
+        function addClass() {
+            const name = prompt('Enter class name (e.g., "MATH101 - Grade 10 Algebra")') || 'New Class';
+            const code = 'CLASS' + Date.now().toString(36).toUpperCase();
+            
+            const newClass = {
+                id: classes.length,
+                code: code,
+                name: name,
+                students: Math.floor(Math.random() * 15) + 20
+            };
+            
+            classes.unshift(newClass);
+            renderClasses();
+        }
+
+        function renderClasses() {
+            const container = document.getElementById('classesList');
+            container.innerHTML = '';
+            
+            classes.forEach(cls => {
+                const classCard = document.createElement('div');
+                classCard.className = 'glass p-8 rounded-3xl shadow-xl cursor-pointer hover:shadow-2xl hover:border-blue-300 transition-all border flex items-center justify-between h-32';
+                classCard.onclick = () => selectClass(cls);
+                
+                classCard.innerHTML = `
+                    <div>
+                        <div class="font-bold text-xl mb-1">${cls.name}</div>
+                        <div class="text-sm opacity-75">Code: ${cls.code}</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-3xl font-bold text-primary">${cls.students}</div>
+                        <div class="text-xs uppercase tracking-wider opacity-60">students</div>
+                    </div>
+                `;
+                
+                container.appendChild(classCard);
+            });
+        }
+
+        function selectClass(cls) {
+            currentClass = cls;
+            alert(`Selected class: ${cls.name} (${cls.code})`);
+            // Could navigate to class detail or update other views
+        }
+
+        // ===== ATTENDANCE =====
+        function loadAttendanceClass() {
+            // Update attendance grid based on selected class
+            generateDemoAttendance();
+        }
+
+        function generateDemoAttendance() {
+            const students = ['John Doe', 'Jane Smith', 'Mike Wilson', 'Sarah Connor', 'David Park', 'Emily Chen', 'Robert Lee'];
+            const container = document.getElementById('attendanceGrid');
+            container.innerHTML = '';
+            
+            students.forEach(student => {
+                const present = Math.random() > 0.2;
+                const item = document.createElement('div');
+                item.className = `p-6 rounded-2xl text-center cursor-pointer hover:shadow-lg transition-all border-2 border-slate-200 hover:border-blue-400 ${
+                    present ? 'bg-emerald-50 border-emerald-300 shadow-md' : 'bg-slate-50'
+                }`;
+                item.onclick = function() { toggleAttendance(item); };
+                
+                item.innerHTML = `
+                    <div class="font-bold text-lg mb-2">${student}</div>
+                    <div class="text-sm font-semibold ${present ? 'text-emerald-700' : 'text-slate-600'}">
+                        ${present ? 'Present' : 'Absent'}
+                    </div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+
+        function toggleAttendance(item) {
+            item.classList.toggle('bg-emerald-50');
+            item.classList.toggle('border-emerald-300');
+            item.classList.toggle('shadow-md');
+            item.classList.toggle('bg-slate-50');
+            item.classList.toggle('border-slate-200');
+            
+            const status = item.querySelector('div:last-child');
+            status.textContent = status.textContent === 'Present' ? 'Absent' : 'Present';
+            status.className = status.textContent === 'Present' ? 'text-sm font-semibold text-emerald-700' : 'text-sm font-semibold text-slate-600';
+        }
+
+        // ===== GRADES =====
+        function generateDemoGrades() {
+            // Demo grades already in HTML
+            document.querySelectorAll('.grade-input').forEach(input => {
+                input.addEventListener('input', function() {
+                    // Could calculate average here
+                });
+            });
+        }
+
+        // ===== INIT =====
+        function generateDemoData() {
+            renderClasses();
+            generateDemoAttendance();
+            generateDemoGrades();
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+        }
+
+        // Auto-generate some classes on load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Wait for login
+        });
+    </script>
+</body>
+</html>
