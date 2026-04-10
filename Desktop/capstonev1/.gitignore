@@ -1,19 +1,41 @@
+# Dependencies
 node_modules/
-.DS_Store
-.env
 *.log
-Desktop/
-Application Data/
-Cookies/
-AppData/
-Documents/
-Downloads/
-Pictures/
-Videos/
-Music/
-OneDrive/
-*.exe
-*.msi
-*.lnk
+npm-debug.log*
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Build outputs
+dist/
+build/
+*.bundle.js
+
+# Database
+*.sql.dump
+*.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
 Thumbs.db
 
+# Frontend
+frontend/node_modules/
+
+# Backend
+backend/node_modules/
+backend/.env
+backend/coverage/
+
+# Docker
+*.dockerignore
