@@ -1,0 +1,19 @@
+node_modules/
+.DS_Store
+.env
+*.log
+Desktop/
+Application Data/
+Cookies/
+AppData/
+Documents/
+Downloads/
+Pictures/
+Videos/
+Music/
+OneDrive/
+*.exe
+*.msi
+*.lnk
+Thumbs.db
+
